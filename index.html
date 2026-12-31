@@ -1,0 +1,676 @@
+<!DOCTYPE html>
+<html lang="id" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BLASTWS - Blast Platform</title>
+  <link id="favicon" rel="icon" href="/logo.svg" />
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="min-h-screen bg-[#0b1120] text-slate-100 pb-24">
+  <!-- Top Navbar -->
+  <header class="sticky top-0 z-40 border-b border-slate-800/90 bg-[#0b1120]/90 backdrop-blur-md">
+    <div class="mx-auto flex max-w-6xl items-center justify-between px-4 py-3">
+      <div class="flex items-center gap-3">
+        <img id="navLogo" src="/logo.svg" alt="BLASTWS" class="h-10 w-10 rounded-xl object-cover border border-slate-700" />
+        <div>
+          <div class="flex items-center gap-2">
+            <span id="navBrand" class="text-lg font-black tracking-wide text-white">BLASTWS</span>
+            <span id="blastBadge" class="rounded-full bg-slate-800 px-2.5 py-0.5 text-[10px] font-bold text-slate-400">STANDBY</span>
+          </div>
+          <p class="text-[10px] text-slate-400 hidden sm:block">WhatsApp Multi-Session Blast Engine</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 sm:gap-3">
+        <div class="rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-3 py-1.5 text-right">
+          <div class="text-[10px] text-emerald-300 font-semibold">TOTAL PENDAPATAN</div>
+          <div id="topTotalRp" class="text-xs sm:text-sm font-black text-emerald-400">Rp 0</div>
+        </div>
+        <button onclick="logout()" class="rounded-xl border border-slate-700 bg-slate-800/80 px-3 py-2 text-xs font-semibold text-slate-300 hover:bg-rose-500/20 hover:text-rose-300 transition">
+          Keluar
+        </button>
+      </div>
+    </div>
+
+    <!-- Navigation Tabs -->
+    <div class="mx-auto flex max-w-6xl gap-1 overflow-x-auto px-4 pb-2">
+      <button onclick="switchTab('devices')" id="tab-devices" class="tab-btn rounded-xl bg-sky-500/20 text-sky-300 border border-sky-500/40 px-4 py-2 text-xs font-bold whitespace-nowrap">
+        📱 Perangkat WA
+      </button>
+      <button onclick="switchTab('campaign')" id="tab-campaign" class="tab-btn rounded-xl border border-transparent text-slate-400 hover:text-white px-4 py-2 text-xs font-bold whitespace-nowrap">
+        📝 Kampanye & Preview
+      </button>
+      <button onclick="switchTab('blast')" id="tab-blast" class="tab-btn rounded-xl border border-transparent text-slate-400 hover:text-white px-4 py-2 text-xs font-bold whitespace-nowrap">
+        🚀 Target & Kirim Blast
+      </button>
+      <button onclick="switchTab('settings')" id="tab-settings" class="tab-btn rounded-xl border border-transparent text-slate-400 hover:text-white px-4 py-2 text-xs font-bold whitespace-nowrap">
+        ⚙️ Pengaturan & Logo
+      </button>
+    </div>
+  </header>
+
+  <main class="mx-auto max-w-6xl px-4 pt-5 space-y-6">
+    <!-- Summary Bar -->
+    <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+      <div class="rounded-2xl border border-slate-800 bg-slate-900/70 p-4">
+        <div class="text-[11px] font-semibold text-slate-400">PERANGKAT AKTIF</div>
+        <div id="statDevices" class="mt-1 text-2xl font-black text-sky-400">0</div>
+      </div>
+      <div class="rounded-2xl border border-slate-800 bg-slate-900/70 p-4">
+        <div class="text-[11px] font-semibold text-slate-400">STOK TARGET (PENDING)</div>
+        <div id="statPending" class="mt-1 text-2xl font-black text-amber-400">0</div>
+      </div>
+      <div class="rounded-2xl border border-slate-800 bg-slate-900/70 p-4">
+        <div class="text-[11px] font-semibold text-slate-400">TERKIRIM (SUKSES)</div>
+        <div id="statSukses" class="mt-1 text-2xl font-black text-emerald-400">0</div>
+      </div>
+      <div class="rounded-2xl border border-slate-800 bg-slate-900/70 p-4">
+        <div class="text-[11px] font-semibold text-slate-400">GAGAL</div>
+        <div id="statGagal" class="mt-1 text-2xl font-black text-rose-400">0</div>
+      </div>
+    </div>
+
+    <!-- ==================== TAB 1: PERANGKAT WA ==================== -->
+    <section id="panel-devices" class="space-y-4">
+      <div class="rounded-2xl border border-slate-800 bg-slate-900/70 p-5">
+        <h2 class="text-sm font-bold text-white mb-3">+ Tambah Perangkat WhatsApp Baru</h2>
+        <div class="flex flex-col sm:flex-row gap-3">
+          <button onclick="addSession(false)" class="rounded-xl bg-sky-500 px-5 py-2.5 text-xs font-bold text-white shadow-lg shadow-sky-500/20 hover:bg-sky-400 transition">
+            Scan QR Code
+          </button>
+          <div class="flex flex-1 gap-2">
+            <input type="text" id="pairingPhoneInput" placeholder="Atau masukkan nomor HP (contoh: 628123456789)" class="flex-1 rounded-xl border border-slate-700 bg-slate-950 px-3.5 py-2.5 text-xs text-white focus:border-orange-500 focus:outline-none" />
+            <button onclick="addSession(true)" class="rounded-xl bg-orange-500 px-4 py-2.5 text-xs font-bold text-white hover:bg-orange-400 transition whitespace-nowrap">
+              Pairing Code
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div id="sessionsGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+    </section>
+
+    <!-- ==================== TAB 2: KAMPANYE & LIVE PREVIEW ==================== -->
+    <section id="panel-campaign" class="hidden grid-cols-1 lg:grid-cols-12 gap-6">
+      <div class="lg:col-span-7 space-y-4">
+        <form id="campaignForm" class="rounded-2xl border border-slate-800 bg-slate-900/70 p-5 space-y-4">
+          <h2 class="text-sm font-bold text-white">Buat / Atur Materi Kampanye</h2>
+          <div>
+            <label class="block text-xs text-slate-400 mb-1">Nama Kampanye</label>
+            <input type="text" id="campName" value="GASKU" class="w-full rounded-xl border border-slate-700 bg-slate-950 px-3.5 py-2.5 text-xs text-white" />
+          </div>
+          <div>
+            <label class="block text-xs text-slate-400 mb-1">Gambar Promo (Opsional)</label>
+            <input type="file" id="campMedia" accept="image/*" onchange="previewCampImage(event)" class="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-xs text-slate-300" />
+          </div>
+          <div>
+            <div class="flex items-center justify-between mb-1">
+              <label class="text-xs text-slate-400">Isi Pesan Broadcast</label>
+              <button type="button" onclick="insertVar('{name}')" class="rounded bg-slate-800 px-2 py-0.5 text-[10px] text-sky-400 hover:bg-slate-700">+ Sapaan Acak {name}</button>
+            </div>
+            <textarea id="campText" rows="6" oninput="updateLivePreview()" class="w-full rounded-xl border border-slate-700 bg-slate-950 p-3 text-xs text-white focus:border-sky-500 focus:outline-none">⛔️ HADIAH HARIAN
+
+Jangan lewatkan kesempatan mendapatkan bonus setiap hari! 🪙
+💰 Login setiap hari dan login kembali ke akun lama kamu untuk menikmati hadiah harian hingga 28X kesempatan!
+
+✨ Semakin rajin check-in, semakin besar hadiah yang bisa kamu kumpulkan!
+
+📌 Yuk, mulai check-in hari ini!
+Jangan sampai hadiah harianmu terlewat!
+🍀 Login sekarang dan klaim hadiahmu! ⚡️</textarea>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs text-slate-400 mb-1">Teks Tombol / CTA</label>
+              <input type="text" id="campBtnText" value="DAFTAR VVIP" oninput="updateLivePreview()" class="w-full rounded-xl border border-slate-700 bg-slate-950 px-3.5 py-2.5 text-xs text-white" />
+            </div>
+            <div>
+              <label class="block text-xs text-slate-400 mb-1">Link URL Tujuan</label>
+              <input type="url" id="campBtnUrl" value="https://cutt.ly/JylI7N9E" oninput="updateLivePreview()" class="w-full rounded-xl border border-slate-700 bg-slate-950 px-3.5 py-2.5 text-xs text-white" />
+            </div>
+          </div>
+          <button type="submit" class="w-full rounded-xl bg-gradient-to-r from-sky-500 to-blue-600 py-3 text-xs font-bold text-white shadow-lg hover:opacity-95 transition">
+            SIMPAN & AKTIFKAN KAMPANYE
+          </button>
+        </form>
+
+        <div class="rounded-2xl border border-slate-800 bg-slate-900/70 p-5">
+          <h3 class="text-xs font-bold text-slate-300 mb-3">Daftar Kampanye Tersimpan</h3>
+          <div id="campaignList" class="space-y-2"></div>
+        </div>
+      </div>
+
+      <!-- Live Preview WhatsApp -->
+      <div class="lg:col-span-5">
+        <div class="sticky top-28 rounded-3xl border border-slate-800 bg-slate-900/90 p-4 shadow-2xl">
+          <div class="mb-3 flex items-center justify-center gap-2">
+            <span class="h-2 w-2 rounded-full bg-emerald-400 animate-pulse"></span>
+            <span class="text-[11px] font-bold tracking-wider text-slate-300">LIVE PREVIEW WHATSAPP</span>
+          </div>
+          <div class="overflow-hidden rounded-2xl border border-slate-700 bg-[#efeae2] text-slate-900">
+            <!-- WA Header -->
+            <div class="flex items-center gap-2.5 bg-[#075e54] px-3.5 py-2.5 text-white">
+              <img id="prevWaAvatar" src="/logo.svg" class="h-8 w-8 rounded-full object-cover bg-white/10" />
+              <div>
+                <div id="prevWaName" class="text-xs font-bold">BLASTWS</div>
+                <div class="text-[10px] text-emerald-200">online</div>
+              </div>
+            </div>
+            <!-- WA Chat Bubble -->
+            <div class="p-3.5 space-y-2">
+              <div class="max-w-[92%] rounded-xl rounded-tl-none bg-[#d9fdd3] p-2.5 shadow-sm">
+                <img id="prevImg" src="" class="hidden w-full max-h-44 object-cover rounded-lg mb-2" />
+                <div id="prevBody" class="whitespace-pre-line text-xs leading-relaxed text-slate-800"></div>
+                <div class="mt-2 flex items-center justify-between border-t border-emerald-600/15 pt-1.5 text-[10px] text-slate-500">
+                  <span>INFO PENTING</span>
+                  <span>10:45 AM ✓✓</span>
+                </div>
+                <div id="prevBtnBox" class="mt-2 rounded-lg bg-white/90 py-2 text-center text-xs font-bold text-[#00a884] shadow-sm">
+                  🔗 DAFTAR VVIP
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 3: TARGET & MULAI BLAST ==================== -->
+    <section id="panel-blast" class="hidden space-y-5">
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+        <!-- Import Numbers -->
+        <div class="rounded-2xl border border-slate-800 bg-slate-900/70 p-5 space-y-3">
+          <h2 class="text-sm font-bold text-white">1. Masukkan Nomor Tujuan Blast</h2>
+          <p class="text-[11px] text-slate-400">Tempel daftar nomor (pisahkan dengan baris baru atau koma). Format <code class="text-sky-400">08xxx</code> otomatis diubah ke <code class="text-sky-400">628xxx</code>.</p>
+          <textarea id="rawNumbersInput" rows="6" placeholder="081234567890&#10;6285138435750&#10;089876543210" class="w-full rounded-xl border border-slate-700 bg-slate-950 p-3 text-xs text-white focus:border-sky-500 focus:outline-none"></textarea>
+          <div class="flex gap-2">
+            <button onclick="importTargets()" class="flex-1 rounded-xl bg-sky-500 py-2.5 text-xs font-bold text-white hover:bg-sky-400 transition">
+              + Tambah ke Antrean DB
+            </button>
+            <button onclick="clearTargets('pending')" class="rounded-xl border border-slate-700 bg-slate-800 px-3 py-2.5 text-xs font-semibold text-slate-300 hover:text-rose-400">
+              Hapus Pending
+            </button>
+          </div>
+        </div>
+
+        <!-- Blast Controls -->
+        <div class="rounded-2xl border border-slate-800 bg-slate-900/70 p-5 space-y-4 flex flex-col justify-between">
+          <div class="space-y-4">
+            <h2 class="text-sm font-bold text-white">2. Pengaturan Pengiriman & Eksekusi</h2>
+            <div>
+              <label class="block text-xs text-slate-400 mb-1">Kecepatan / Jeda Antar Pesan</label>
+              <select id="blastDelaySelect" class="w-full rounded-xl border border-slate-700 bg-slate-950 px-3.5 py-2.5 text-xs text-white">
+                <option value="15">Aman — Jeda 15 Detik (Anti Banned)</option>
+                <option value="10" selected>Normal — Jeda 10 Detik</option>
+                <option value="5">Cepat — Jeda 5 Detik</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs text-slate-400 mb-1">Format Pengiriman Link</label>
+              <select id="sendModeSelect" class="w-full rounded-xl border border-slate-700 bg-slate-950 px-3.5 py-2.5 text-xs text-white">
+                <option value="safe">Mode Aman — Gambar + Teks + Link Rapi (100% Masuk)</option>
+                <option value="button">Mode Tombol — Interactive CTA Button (cta_url)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-3 pt-2">
+            <button onclick="startBlast()" class="rounded-xl bg-gradient-to-r from-emerald-500 to-teal-600 py-3.5 text-xs font-black text-white shadow-lg shadow-emerald-500/20 hover:opacity-95 transition">
+              ▶ MULAI PENGIRIMAN
+            </button>
+            <button onclick="stopBlast()" class="rounded-xl bg-rose-600 py-3.5 text-xs font-black text-white hover:bg-rose-500 transition">
+              ⏹ STOP BLAST
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Target Logs Table -->
+      <div class="rounded-2xl border border-slate-800 bg-slate-900/70 p-5">
+        <div class="flex items-center justify-between mb-3">
+          <h3 class="text-xs font-bold text-white">Riwayat & Antrean Target Terbaru</h3>
+          <button onclick="clearTargets('all')" class="text-[11px] text-rose-400 hover:underline">Bersihkan Semua Riwayat</button>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-xs">
+            <thead class="border-b border-slate-800 text-[11px] text-slate-400">
+              <tr>
+                <th class="py-2 pr-3">Nomor Tujuan</th>
+                <th class="py-2 px-3">Status</th>
+                <th class="py-2 px-3">Pengirim</th>
+                <th class="py-2 pl-3">Waktu</th>
+              </tr>
+            </thead>
+            <tbody id="targetsTableBody" class="divide-y divide-slate-800/60"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 4: PENGATURAN & LOGO ==================== -->
+    <section id="panel-settings" class="hidden grid-cols-1 lg:grid-cols-2 gap-5">
+      <div class="rounded-2xl border border-slate-800 bg-slate-900/70 p-5 space-y-4">
+        <h2 class="text-sm font-bold text-white">Upload / Ganti Logo Website</h2>
+        <div class="flex items-center gap-4">
+          <img id="settingsLogoPreview" src="/logo.svg" class="h-20 w-20 rounded-2xl object-cover border border-slate-700" />
+          <div class="space-y-2 flex-1">
+            <input type="file" id="logoFileInput" accept="image/*" class="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-xs text-slate-300" />
+            <button onclick="uploadNewLogo()" class="rounded-xl bg-sky-500 px-4 py-2 text-xs font-bold text-white hover:bg-sky-400">
+              Simpan Logo Baru
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <form id="settingsForm" class="rounded-2xl border border-slate-800 bg-slate-900/70 p-5 space-y-3">
+        <h2 class="text-sm font-bold text-white">Identitas Website, Komisi & Telegram CS</h2>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs text-slate-400 mb-1">Nama Brand</label>
+            <input type="text" id="setBrandName" class="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-xs text-white" />
+          </div>
+          <div>
+            <label class="block text-xs text-slate-400 mb-1">Komisi RP per Pesan Sukses</label>
+            <input type="number" id="setRp" class="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-xs text-white" />
+          </div>
+          <div>
+            <label class="block text-xs text-slate-400 mb-1">Username Telegram Admin</label>
+            <input type="text" id="setTgAdminLabel" class="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-xs text-white" />
+          </div>
+          <div>
+            <label class="block text-xs text-slate-400 mb-1">Link Telegram Admin</label>
+            <input type="url" id="setTgAdminUrl" class="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-xs text-white" />
+          </div>
+          <div>
+            <label class="block text-xs text-slate-400 mb-1">Label Channel Telegram</label>
+            <input type="text" id="setTgChLabel" class="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-xs text-white" />
+          </div>
+          <div>
+            <label class="block text-xs text-slate-400 mb-1">Link Channel Telegram</label>
+            <input type="url" id="setTgChUrl" class="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-xs text-white" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs text-slate-400 mb-1">Ganti Password Admin (Kosongkan jika tidak diubah)</label>
+          <input type="password" id="setNewPass" placeholder="Password baru minimal 4 karakter" class="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-xs text-white" />
+        </div>
+        <button type="submit" class="w-full rounded-xl bg-emerald-600 py-2.5 text-xs font-bold text-white hover:bg-emerald-500">
+          SIMPAN PENGATURAN
+        </button>
+      </form>
+    </section>
+  </main>
+
+  <!-- Floating Telegram CS Button -->
+  <div class="fixed bottom-5 right-5 z-50 flex flex-col items-end gap-2">
+    <div id="csPopup" class="hidden w-64 rounded-2xl border border-slate-700 bg-slate-900/95 p-3.5 shadow-2xl backdrop-blur-md">
+      <div class="flex items-center justify-between border-b border-slate-800 pb-2 mb-2.5">
+        <span class="text-xs font-bold text-sky-400">BLASTWS SUPPORT</span>
+        <button type="button" onclick="document.getElementById('csPopup').classList.add('hidden')" class="text-xs text-slate-400 hover:text-white">✕</button>
+      </div>
+      <div class="space-y-2">
+        <a id="floatAdminLink" href="https://t.me/Vanzgood" target="_blank" class="flex items-center gap-2.5 rounded-xl bg-sky-500/15 px-3 py-2.5 text-xs font-semibold text-sky-300 hover:bg-sky-500 hover:text-white transition">
+          <span>💬</span>
+          <div>
+            <div>Admin Bantuan</div>
+            <div id="floatAdminLabel" class="text-[10px] opacity-80">@Vanzgood</div>
+          </div>
+        </a>
+        <a id="floatChLink" href="https://t.me/blastws7" target="_blank" class="flex items-center gap-2.5 rounded-xl bg-amber-500/15 px-3 py-2.5 text-xs font-semibold text-amber-300 hover:bg-amber-500 hover:text-slate-950 transition">
+          <span>📢</span>
+          <div>
+            <div>Channel Telegram</div>
+            <div id="floatChLabel" class="text-[10px] opacity-80">t.me/blastws7</div>
+          </div>
+        </a>
+      </div>
+    </div>
+    <button type="button" onclick="document.getElementById('csPopup').classList.toggle('hidden')" class="flex h-14 w-14 items-center justify-center rounded-full bg-gradient-to-tr from-sky-500 to-cyan-400 text-white shadow-lg shadow-sky-500/30 hover:scale-105 transition" title="Bantuan Telegram">
+      <svg class="h-7 w-7 fill-current" viewBox="0 0 24 24"><path d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z"/></svg>
+    </button>
+  </div>
+
+  <script>
+    const token = localStorage.getItem('blastws_token');
+    if (!token) window.location.href = '/login.html';
+
+    let settingsInitialized = false;
+
+    function api(url, options = {}) {
+      options.headers = options.headers || {};
+      options.headers['Authorization'] = 'Bearer ' + token;
+      return fetch(url, options).then(async (res) => {
+        if (res.status === 401) {
+          localStorage.removeItem('blastws_token');
+          window.location.href = '/login.html';
+        }
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(data.error || 'Terjadi kesalahan');
+        return data;
+      });
+    }
+
+    function logout() {
+      localStorage.removeItem('blastws_token');
+      window.location.href = '/login.html';
+    }
+
+    function switchTab(name) {
+      ['devices', 'campaign', 'blast', 'settings'].forEach((t) => {
+        const panel = document.getElementById('panel-' + t);
+        const btn = document.getElementById('tab-' + t);
+        if (t === name) {
+          panel.classList.remove('hidden');
+          if (t === 'campaign' || t === 'settings') panel.classList.add('grid');
+          btn.className = 'tab-btn rounded-xl bg-sky-500/20 text-sky-300 border border-sky-500/40 px-4 py-2 text-xs font-bold whitespace-nowrap';
+        } else {
+          panel.classList.add('hidden');
+          panel.classList.remove('grid');
+          btn.className = 'tab-btn rounded-xl border border-transparent text-slate-400 hover:text-white px-4 py-2 text-xs font-bold whitespace-nowrap';
+        }
+      });
+    }
+
+    function insertVar(v) {
+      const ta = document.getElementById('campText');
+      ta.value += ' ' + v;
+      updateLivePreview();
+    }
+
+    function previewCampImage(e) {
+      const file = e.target.files[0];
+      const img = document.getElementById('prevImg');
+      if (file) {
+        img.src = URL.createObjectURL(file);
+        img.classList.remove('hidden');
+      } else {
+        img.classList.add('hidden');
+      }
+    }
+
+    function updateLivePreview() {
+      const text = document.getElementById('campText').value.replace(/\{\{name\}\}|\{name\}/gi, 'Bosku');
+      const btnText = document.getElementById('campBtnText').value.trim();
+      document.getElementById('prevBody').textContent = text;
+      const btnBox = document.getElementById('prevBtnBox');
+      if (btnText) {
+        btnBox.textContent = '🔗 ' + btnText;
+        btnBox.classList.remove('hidden');
+      } else {
+        btnBox.classList.add('hidden');
+      }
+    }
+    updateLivePreview();
+
+    async function addSession(usePairing) {
+      const phone = usePairing ? document.getElementById('pairingPhoneInput').value.trim() : '';
+      if (usePairing && !phone) return alert('Masukkan nomor HP terlebih dahulu!');
+      try {
+        await api('/api/sessions', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ phone }),
+        });
+        document.getElementById('pairingPhoneInput').value = '';
+        refreshData();
+      } catch (e) {
+        alert(e.message);
+      }
+    }
+
+    async function reconnectSession(id) {
+      await api(`/api/sessions/${id}/reconnect`, { method: 'POST' });
+      refreshData();
+    }
+
+    async function deleteSession(id) {
+      if (!confirm('Hapus perangkat ini?')) return;
+      await api(`/api/sessions/${id}`, { method: 'DELETE' });
+      refreshData();
+    }
+
+    document.getElementById('campaignForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const fd = new FormData();
+      fd.append('name', document.getElementById('campName').value);
+      fd.append('messageTemplate', document.getElementById('campText').value);
+      fd.append('linkText', document.getElementById('campBtnText').value);
+      fd.append('linkUrl', document.getElementById('campBtnUrl').value);
+      const file = document.getElementById('campMedia').files[0];
+      if (file) fd.append('media', file);
+
+      try {
+        await api('/api/campaigns', { method: 'POST', body: fd });
+        alert('Kampanye berhasil disimpan dan diaktifkan!');
+        refreshData();
+      } catch (err) {
+        alert(err.message);
+      }
+    });
+
+    async function activateCampaign(id) {
+      await api(`/api/campaigns/${id}/activate`, { method: 'POST' });
+      refreshData();
+    }
+
+    async function deleteCampaign(id) {
+      await api(`/api/campaigns/${id}`, { method: 'DELETE' });
+      refreshData();
+    }
+
+    async function importTargets() {
+      const rawNumbers = document.getElementById('rawNumbersInput').value;
+      if (!rawNumbers.trim()) return alert('Masukkan minimal 1 nomor tujuan!');
+      const res = await api('/api/targets/import', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ rawNumbers }),
+      });
+      document.getElementById('rawNumbersInput').value = '';
+      alert(`Berhasil menambahkan ${res.added} nomor target!`);
+      refreshData();
+    }
+
+    async function clearTargets(scope) {
+      if (!confirm('Hapus data target?')) return;
+      await api('/api/targets/clear', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ scope }),
+      });
+      refreshData();
+    }
+
+    async function startBlast() {
+      try {
+        const delaySec = document.getElementById('blastDelaySelect').value;
+        const sendMode = document.getElementById('sendModeSelect').value;
+        await api('/api/blast/start', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ delaySec, sendMode }),
+        });
+        refreshData();
+      } catch (e) {
+        alert(e.message);
+      }
+    }
+
+    async function stopBlast() {
+      await api('/api/blast/stop', { method: 'POST' });
+      refreshData();
+    }
+
+    async function uploadNewLogo() {
+      const file = document.getElementById('logoFileInput').files[0];
+      if (!file) return alert('Pilih file gambar logo terlebih dahulu!');
+      const fd = new FormData();
+      fd.append('logo', file);
+      const res = await api('/api/upload-logo', { method: 'POST', body: fd });
+      alert('Logo berhasil diperbarui!');
+      settingsInitialized = false;
+      refreshData();
+    }
+
+    document.getElementById('settingsForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      await api('/api/settings', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          brandName: document.getElementById('setBrandName').value,
+          rpPerSuccess: document.getElementById('setRp').value,
+          telegramAdminLabel: document.getElementById('setTgAdminLabel').value,
+          telegramAdmin: document.getElementById('setTgAdminUrl').value,
+          telegramChannelLabel: document.getElementById('setTgChLabel').value,
+          telegramChannel: document.getElementById('setTgChUrl').value,
+          newPassword: document.getElementById('setNewPass').value,
+        }),
+      });
+      document.getElementById('setNewPass').value = '';
+      settingsInitialized = false;
+      alert('Pengaturan berhasil disimpan!');
+      refreshData();
+    });
+
+    async function refreshData() {
+      try {
+        const data = await api('/api/overview');
+        const { settings, sessions, campaigns, targets, stats } = data;
+
+        // Branding & Links
+        document.title = settings.brandName + ' - Blast Platform';
+        document.getElementById('navBrand').textContent = settings.brandName;
+        document.getElementById('prevWaName').textContent = settings.brandName;
+        if (settings.logoUrl) {
+          document.getElementById('navLogo').src = settings.logoUrl;
+          document.getElementById('favicon').href = settings.logoUrl;
+          document.getElementById('prevWaAvatar').src = settings.logoUrl;
+          document.getElementById('settingsLogoPreview').src = settings.logoUrl;
+        }
+        document.getElementById('floatAdminLink').href = settings.telegramAdmin;
+        document.getElementById('floatAdminLabel').textContent = settings.telegramAdminLabel;
+        document.getElementById('floatChLink').href = settings.telegramChannel;
+        document.getElementById('floatChLabel').textContent = settings.telegramChannelLabel;
+
+        if (!settingsInitialized) {
+          document.getElementById('setBrandName').value = settings.brandName;
+          document.getElementById('setRp').value = settings.rpPerSuccess;
+          document.getElementById('setTgAdminLabel').value = settings.telegramAdminLabel;
+          document.getElementById('setTgAdminUrl').value = settings.telegramAdmin;
+          document.getElementById('setTgChLabel').value = settings.telegramChannelLabel;
+          document.getElementById('setTgChUrl').value = settings.telegramChannel;
+          document.getElementById('blastDelaySelect').value = String(settings.blastDelaySec || 10);
+          document.getElementById('sendModeSelect').value = settings.sendMode || 'safe';
+          settingsInitialized = true;
+        }
+
+        // Top Stats
+        const connectedCount = sessions.filter((s) => s.status === 'CONNECTED').length;
+        document.getElementById('statDevices').textContent = `${connectedCount} / ${sessions.length}`;
+        document.getElementById('statPending').textContent = stats.pending;
+        document.getElementById('statSukses').textContent = stats.sukses;
+        document.getElementById('statGagal').textContent = stats.gagal;
+        document.getElementById('topTotalRp').textContent = 'Rp ' + stats.totalRp.toLocaleString('id-ID');
+
+        const badge = document.getElementById('blastBadge');
+        if (stats.isBlasting) {
+          badge.textContent = 'BLASTING AKTIF';
+          badge.className = 'rounded-full bg-emerald-500/20 border border-emerald-500/40 px-2.5 py-0.5 text-[10px] font-bold text-emerald-300 animate-pulse';
+        } else {
+          badge.textContent = 'STANDBY';
+          badge.className = 'rounded-full bg-slate-800 px-2.5 py-0.5 text-[10px] font-bold text-slate-400';
+        }
+
+        // Render Sessions
+        const grid = document.getElementById('sessionsGrid');
+        if (sessions.length === 0) {
+          grid.innerHTML = '<div class="col-span-full rounded-2xl border border-dashed border-slate-800 p-8 text-center text-xs text-slate-500">Belum ada perangkat WhatsApp. Klik "Scan QR Code" atau "Pairing Code" di atas.</div>';
+        } else {
+          grid.innerHTML = sessions.map((s) => {
+            const isConn = s.status === 'CONNECTED';
+            const badgeColor = isConn ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40' : 'bg-amber-500/20 text-amber-300 border-amber-500/40';
+            let extraHtml = '';
+            if (s.qr) {
+              extraHtml = `<div class="my-3 flex flex-col items-center rounded-xl bg-white p-3"><img src="${s.qr}" class="h-44 w-44" /><span class="mt-1 text-[10px] font-bold text-slate-800">Scan QR dari WhatsApp HP</span></div>`;
+            } else if (s.pairingCode) {
+              extraHtml = `<div class="my-3 rounded-xl border border-orange-500/40 bg-orange-500/10 p-3 text-center"><div class="text-[10px] text-orange-300">KODE PAIRING WHATSAPP:</div><div class="mt-1 text-xl font-black tracking-widest text-white">${s.pairingCode}</div></div>`;
+            }
+            return `
+              <div class="rounded-2xl border border-slate-800 bg-slate-900/80 p-4 flex flex-col justify-between">
+                <div>
+                  <div class="flex items-center justify-between">
+                    <span class="rounded-lg border px-2.5 py-0.5 text-[10px] font-bold ${badgeColor}">${s.status}</span>
+                    <div class="flex gap-1.5">
+                      <button onclick="reconnectSession(${s.id})" title="Reconnect" class="rounded-lg bg-sky-500/15 px-2.5 py-1 text-xs font-bold text-sky-400 hover:bg-sky-500 hover:text-white">↻</button>
+                      <button onclick="deleteSession(${s.id})" title="Hapus" class="rounded-lg bg-rose-500/15 px-2.5 py-1 text-xs font-bold text-rose-400 hover:bg-rose-500 hover:text-white">✕</button>
+                    </div>
+                  </div>
+                  <div class="mt-2.5 text-sm font-black text-white">${s.phone ? '+' + s.phone : 'Perangkat #' + s.id}</div>
+                  ${extraHtml}
+                </div>
+                <div class="mt-3 grid grid-cols-3 gap-2 rounded-xl bg-slate-950/80 p-2.5 text-center border border-slate-800/80">
+                  <div>
+                    <div class="text-[9px] text-slate-400">SUKSES</div>
+                    <div class="text-xs font-black text-emerald-400">${s.successCount || 0}</div>
+                  </div>
+                  <div>
+                    <div class="text-[9px] text-slate-400">GAGAL</div>
+                    <div class="text-xs font-black text-rose-400">${s.failCount || 0}</div>
+                  </div>
+                  <div>
+                    <div class="text-[9px] text-slate-400">RP</div>
+                    <div class="text-xs font-black text-sky-400">${(s.earnedRp || 0).toLocaleString('id-ID')}</div>
+                  </div>
+                </div>
+              </div>
+            `;
+          }).join('');
+        }
+
+        // Render Campaigns
+        const campList = document.getElementById('campaignList');
+        campList.innerHTML = campaigns.map((c) => `
+          <div class="flex items-center justify-between rounded-xl border ${c.active ? 'border-sky-500/50 bg-sky-500/10' : 'border-slate-800 bg-slate-950/60'} p-3">
+            <div>
+              <div class="flex items-center gap-2">
+                <span class="text-xs font-bold text-white">${c.name}</span>
+                ${c.active ? '<span class="rounded bg-sky-500 px-1.5 py-0.5 text-[9px] font-bold text-white">AKTIF</span>' : ''}
+              </div>
+              <p class="text-[11px] text-slate-400 line-clamp-1 mt-0.5">${c.messageTemplate}</p>
+            </div>
+            <div class="flex gap-1.5">
+              ${!c.active ? `<button onclick="activateCampaign(${c.id})" class="rounded-lg bg-slate-800 px-2.5 py-1 text-[11px] font-semibold text-sky-400 hover:bg-sky-500 hover:text-white">Pakai</button>` : ''}
+              <button onclick="deleteCampaign(${c.id})" class="rounded-lg bg-slate-800 px-2.5 py-1 text-[11px] font-semibold text-rose-400 hover:bg-rose-500 hover:text-white">Hapus</button>
+            </div>
+          </div>
+        `).join('');
+
+        // Render Targets Table
+        const tbody = document.getElementById('targetsTableBody');
+        if (targets.length === 0) {
+          tbody.innerHTML = '<tr><td colspan="4" class="py-4 text-center text-slate-500">Belum ada nomor target.</td></tr>';
+        } else {
+          tbody.innerHTML = targets.map((t) => {
+            const stColor = t.status === 'SUKSES' ? 'text-emerald-400' : t.status === 'GAGAL' ? 'text-rose-400' : 'text-amber-400';
+            return `
+              <tr>
+                <td class="py-2 pr-3 font-mono text-slate-200">${t.phone}</td>
+                <td class="py-2 px-3 font-bold ${stColor}">${t.status}</td>
+                <td class="py-2 px-3 text-slate-400">${t.senderPhone || '-'}</td>
+                <td class="py-2 pl-3 text-slate-500">${new Date(t.updatedAt || t.createdAt).toLocaleTimeString('id-ID')}</td>
+              </tr>
+            `;
+          }).join('');
+        }
+      } catch (e) {
+        console.error(e);
+      }
+    }
+
+    refreshData();
+    setInterval(refreshData, 3000);
+  </script>
+</body>
+</html>
